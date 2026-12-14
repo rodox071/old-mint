@@ -183,14 +183,14 @@
       "bio": "Derecha",
       "clock": "Derecha",
       "week": "Derecha",
+      "buttons": "Derecha",
+      "stats": "Izquierda",
+      "guest": "Izquierda",
       "status": "Derecha",
       "last": "Derecha",
       "links": "Derecha",
-      "buttons": "Derecha",
-      "stats": "Derecha",
       "poll": "Derecha",
       "git": "Derecha",
-      "guest": "Derecha",
       "contact": "Derecha",
       "custom": "Derecha"
     },
@@ -225,10 +225,10 @@
     "last": "",
     "poll": "",
     "answers": "",
-    "repo": "",
-    "repoId": "",
-    "cat": "",
-    "catId": "",
+    "repo": "rodox071/old-mint",
+    "repoId": "R_kgDOWSlq2Q",
+    "cat": "Announcements",
+    "catId": "DIC_kwDOWSlq2c4DNd_Q",
     "form": ""
   }
 }
