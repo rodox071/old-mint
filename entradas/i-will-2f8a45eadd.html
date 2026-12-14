@@ -138,7 +138,7 @@ figcaption{font:italic 15px/1.4 Georgia;text-align:center;padding:7px 0}
 #modal:has(#preview){width:min(1150px,96%)}
 @media(max-width:800px){.splitEditor{display:block}.splitEditor #preview,.splitEditor textarea[name=text]{height:32vh;margin-bottom:14px}}
 @media(min-width:761px){.subnav{position:relative}.subnav>div{max-height:55vh;overflow:auto}}
-</style>
+</style><link rel="stylesheet" href="./extras.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml">
 <header><div class=bar><b>✦ rodolfo.exe</b><span>_ □ ×</span></div><div class=hero><div class=disc></div><small>オールドミント</small><h1>old mint<sup>✦</sup></h1><b>trabajo, música y otras cosas</b></div><nav></nav></header>
 <main><section><div class=bar><b id=heading></b><span>− □</span></div><div id=feed><div class="pad story"><small>14 dic 2026</small><h2>I Will</h2><div class="prose">[letra]Who knows how long I've loved you?
 You know I love you still
@@ -159,7 +159,7 @@ Una cosa graciosa es que cuando aprendí esta canción en guitarra fue para dedi
 <aside><section class=player><div class=bar><b>♫ mint_player.exe</b><span>− □</span></div><div class=pad><div class=row><div class=disc></div><div><small>EN ROTACIÓN</small><h2 id=song></h2><small><span id=band></span></small><div class=spectrum></div></div></div><input type=range min=0 max=1 step=0.01 value=0 aria-label=Posición id=seek><div class=row><small id=time>0:00</small><small class=push id=length>–:––</small></div><div class=controls><button aria-label=Anterior onclick="change(-1)">◀◀</button><button id=play aria-label=Reproducir>▶</button><button aria-label=Siguiente onclick="change(1)">▶▶</button></div><p id=notice role=status></p><div id=list></div><button hidden id=addSong class=btn onclick="addSong()">＋ Añadir canción</button></div></section>
 <section id=bio><div class=bar><b>✧ sobre mí</b><span>− □</span></div><div class=pad><img id=avatar alt="" hidden><b>Hola, soy Rodolfo!</b><p>Estudio Ingeniería Civil Eléctrica en la UOH. Acá guardo apuntes del laboratorio y discos que me acompañan mientras trabajo.</p><small>⌖ Rancagua, Chile</small></div></section></aside></main><footer>✦ old mint · hecho en Rancagua ✦</footer>
 <dialog id=modal><div class=bar><b id=caption></b><button class=close onclick="modal.close()" aria-label=Cerrar>×</button></div><div class=pad id=content></div></dialog>
-<script src="./matematicas.js"></script><script>
+<script src="./extras.js"></script><script src="./matematicas.js"></script><script>
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let posts=/*seed*/[{"title":"Midiendo señales PWM con una FPGA","text":"Estoy probando cómo reconstruir el ciclo de trabajo de una señal PWM con la Nexys A7. Empecé por contar ciclos de reloj.\n\nCon un reloj de 100 MHz y una señal de 20 kHz, cada período debería durar 5.000 ciclos. Si cuento 1.250 ciclos en alto, el duty es de un 25 %.\n\nMi siguiente prueba es cambiar el duty a mitad de la captura y revisar qué período termina guardado.","img":"","date":"12 dic 2026"},{"title":"Modern Life Is Rubbish","artist":"Blur","text":"Volví a este disco por For Tomorrow y terminé repitiendo Blue Jeans. Me gusta cómo la guitarra deja espacio para la voz en las estrofas.","img":"","date":"08 dic 2026","link":"https://open.spotify.com/search/Blur%20Modern%20Life%20Is%20Rubbish"},{"title":"Una red local para Cáhuil","text":"Quiero poder revisar las mediciones aunque en terreno no haya internet. La Raspberry Pi levanta su propia red y el ESP32 le manda los datos por UDP.\n\nLa prueba más útil fue desconectar la red de la universidad y volver a entrar por SSH desde el notebook.","img":"","date":"03 dic 2026"}]/*seed*/
 let tab=0,ready=false,author=false
@@ -226,7 +226,7 @@ function menuEditor(){
  }
  $('#saveMenu').onclick=async()=>{try{
  const selected=groups()[tab];await storeSection('navigation',draft);navConfig=draft;modal.close()
- render(Math.max(0,groups().indexOf(selected)),sub);if(current)detail()
+ route()
  }catch(e){alert(e.message)}}
  draw()
 }
@@ -329,19 +329,21 @@ function sleeve(a){
 }
 function collection(){
  heading.textContent='◉ Mi colección · '+albums.length
- feed.innerHTML='<div class="pad records"><div class=recordTop><label>Buscar<input type=search id=recordSearch placeholder="Disco, artista o año"></label><label>Orden<select id=recordSort><option value=new>Últimos añadidos</option><option value=artist>Artista</option><option value=title>Álbum</option><option value=year>Año</option></select></label></div>'+(author?'<button class=btn onclick="editAlbum(-1)">＋ Añadir disco</button>':'')+'<div id=shelves></div></div>'
+ feed.innerHTML='<div class="pad records"><div class=recordTop><label>Buscar<input type=search id=recordSearch placeholder="Disco, artista o año"></label><label>Orden<select id=recordSort><option value=new>Últimos añadidos</option><option value=rating>Ranking</option><option value=listened>Diario de escucha</option><option value=artist>Artista</option><option value=title>Álbum</option><option value=year>Año</option></select></label></div>'+(author?'<button class=btn onclick="editAlbum(-1)">＋ Añadir disco</button>':'')+'<div class="row" id="albumModes"><button data-kind="">Todos</button><button data-kind="Lo tengo">Físicos</button><button data-kind="Por comprar">Wishlist</button><button data-kind="Escuchado">Escuchados</button></div><div id=shelves></div></div>'
  const clean=v=>String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ let kind=''
+ $('#albumModes').onclick=e=>{if(e.target.dataset.kind===undefined)return;kind=e.target.dataset.kind;draw()}
  function draw(){
  const q=clean($('#recordSearch').value),sort=$('#recordSort').value
- const rows=albums.map((a,i)=>({a,i})).filter(({a})=>clean([a.title,a.artist,a.year,a.format].join(' ')).includes(q))
- if(sort!=='new')rows.sort((x,y)=>String(x.a[sort]||'￿').localeCompare(String(y.a[sort]||'￿'),'es',{numeric:true}))
- $('#shelves').innerHTML=rows.map(({a,i})=>'<button class=album onclick="albumInfo('+i+')">'+sleeve(a)+'<strong>'+esc(a.title)+'</strong><small>'+esc(a.artist)+'</small><small>'+esc([a.year,a.format].filter(Boolean).join(' · '))+'</small></button>').join('')||'<p>'+(albums.length?'No hay coincidencias.':author?'Añade el primer disco con su carátula y una nota sobre lo que te gusta de él.':'La colección aún está vacía.')+'</p>'
+ const rows=albums.map((a,i)=>({a,i})).filter(({a})=>(!kind||a.ownership===kind)&&clean([a.title,a.artist,a.year,a.format,a.genre,a.ownership,a.label].join(' ')).includes(q))
+ if(sort==='rating')rows.sort((x,y)=>Number(y.a.rating||0)-Number(x.a.rating||0));else if(sort==='listened')rows.sort((x,y)=>String(y.a.listened||'').localeCompare(x.a.listened||''));else if(sort!=='new')rows.sort((x,y)=>String(x.a[sort]||'￿').localeCompare(String(y.a[sort]||'￿'),'es',{numeric:true}))
+ $('#shelves').innerHTML=rows.map(({a,i})=>'<button class=album onclick="albumInfo('+i+')">'+sleeve(a)+'<strong>'+esc(a.title)+'</strong><small>'+esc(a.artist)+'</small><small>'+esc([a.year,a.format,a.rating?'★ '+a.rating+'/10':'',a.ownership,a.listened].filter(Boolean).join(' · '))+'</small></button>').join('')||'<p>'+(albums.length?'No hay coincidencias.':author?'Añade el primer disco con su carátula y una nota sobre lo que te gusta de él.':'La colección aún está vacía.')+'</p>'
  }
  $('#recordSearch').oninput=$('#recordSort').onchange=draw;draw()
 }
 function albumInfo(i){
  const a=albums[i]
- show('Disco Nº '+String(albums.length-i).padStart(3,'0'),'<div class=albumInfo>'+sleeve(a)+'<h2>'+esc(a.title)+'</h2><b>'+esc(a.artist)+'</b><p>'+esc([a.year,a.format].filter(Boolean).join(' · '))+'</p><p>'+esc(a.note)+'</p>'+(a.link?.startsWith('https://')?'<a target=_blank rel=noopener href="'+esc(a.link)+'">Escuchar ↗</a>':'')+(author?'<button class=btn onclick="editAlbum('+i+')">Editar disco</button>':'')+'</div>')
+ show('Disco Nº '+String(albums.length-i).padStart(3,'0'),'<div class=albumInfo>'+sleeve(a)+'<h2>'+esc(a.title)+'</h2><b>'+esc(a.artist)+'</b><p>'+esc([a.year,a.format,a.rating?'★ '+a.rating+'/10':'',a.ownership,a.listened].filter(Boolean).join(' · '))+'</p><p>'+esc([a.genre,a.label,a.credits].filter(Boolean).join(' · '))+'</p><p>'+esc(a.note)+'</p>'+(a.link?.startsWith('https://')?'<a target=_blank rel=noopener href="'+esc(a.link)+'">Escuchar ↗</a>':'')+(author?'<button class=btn onclick="editAlbum('+i+')">Editar disco</button>':'')+'</div>')
 }
 function editAlbum(i){
  if(!author)return
@@ -349,6 +351,7 @@ function editAlbum(i){
  const field=(key,title,opts='')=>'<label>'+title+'<input name="'+key+'" value="'+esc(a[key])+'" '+opts+'></label>'
  show(i<0?'Añadir disco':'Editar disco','<form>'+field('title','Álbum','required maxlength=140')+field('artist','Artista','required maxlength=140')+'<div class=clipTimes>'+field('year','Año','type=number min=1000 max=9999')+field('format','Formato','placeholder="Vinilo, CD, digital…" maxlength=40')+'</div><label>Carátula · JPG, PNG o WebP<input type=file name=cover accept="image/jpeg,image/png,image/webp"></label>'+(a.cover?'<label><input style="width:auto" type=checkbox name=clear> Quitar carátula</label>':'')+'<label>Mi nota<textarea name=note rows=4>'+esc(a.note)+'</textarea></label>'+field('link','Enlace para escuchar','type=url pattern="https://.+" placeholder="https://"')+'<button class=btn>Guardar disco</button>'+(i>=0?'<button type=button id=dropRecord>Quitar disco</button>':'')+'<output></output></form>')
  const f=$('#content form')
+ albumFields(a)
  async function commit(remove){
  const next=albums.slice()
  const d=Object.fromEntries(new FormData(f))
@@ -357,10 +360,10 @@ function editAlbum(i){
  if(remove)next.splice(i,1)
  else{
  const cover=d.cover.size?await uploadFile(d.cover,true):d.clear?'':a.cover||''
- const record={title:d.title,artist:d.artist,format:d.format,year:d.year,link:d.link,note:d.note,cover}
+ const record={...albumData(d),title:d.title,artist:d.artist,format:d.format,year:d.year,link:d.link,note:d.note,cover}
  if(i<0)next.unshift(record);else next[i]=record
  }
- await storeSection('albums',next);albums=next;modal.close();collection()
+ await storeSection('albums',next);albums=next;modal.close();collection();turntable()
  }catch(e){f.querySelector('output').textContent=e.message}finally{f.inert=false}
  }
  f.onsubmit=e=>{e.preventDefault();commit(false)}
@@ -453,37 +456,36 @@ function compose(f,area,refresh){
  }
 }
 function render(n=tab,child=""){
- sub=child
+ feed.classList.remove("cards");sub=child
  const labels=groups()
  if(!labels[n])n=0
  tab=n
 $('nav').innerHTML=toolbar(labels)
 if(labels[tab]===shelfName)return collection()
 heading.innerHTML=icon(1)+esc(tab?labels[tab]+(sub?' / '+sub:''):'Últimas entradas')
-feed.innerHTML=posts.map((p,i)=>{if(tab!==0&&tab!==3&&(category(p)!==labels[tab]||sub&&p.sub!==sub))return ''
-return '<article onclick="if(!event.target.closest(\'a\'))this.querySelector(\'a\').click()">'+(tab===3||!p.img?'':'<img alt="" src="'+esc(p.img)+'">')+'<div><div class=row>'+(category(p)==='Música'?'<em class=music>♫ Música</em>':'<em>'+esc(category(p))+'</em>')+'<small>'+esc(p.date)+'</small></div><h2>'+esc(p.title)+'</h2>'+(tab===3?'':'<p>'+mathText((p.artist?p.artist+' · ':'')+p.text.replace(/\[media:\d+\]/g,' ').replace(/\[clip:[^\]]+\]/g,'♫ Fragmento de audio').replace(/\[\/?(?:b|i|u|s|mark|h|quote|letra|code|center)\]/g,'').slice(0,220))+'</p>')+'<a href="'+pathOf(p)+'">Leer entrada →</a></div></article>'}).join('')||'<p class=pad>Aún no hay entradas en esta sección.</p>'}
-fetch('./blog.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.posts)posts=data.posts;albums=data.albums||[];if(data.navigation)navConfig=data.navigation;author=location.hostname==="127.0.0.1"&&data.edit===true;ready=author;theme={...defaults,...data.theme};songs=data.songs||[];selectSong(0);paint(theme);
-render(Math.max(0,groups().indexOf(new URLSearchParams(location.search).get('categoria'))),new URLSearchParams(location.search).get('sub')||'');if(current)detail()}).catch(()=>heading.textContent='Sin conexión · ejemplos')
+feed.innerHTML=posts.slice().sort((a,b)=>tab===3?0:Number(!!b.pinned)-Number(!!a.pinned)).map((p,i)=>{if(tab!==0&&tab!==3&&(category(p)!==labels[tab]||sub&&p.sub!==sub))return ''
+return '<article onclick="if(!event.target.closest(\'a\'))this.querySelector(\'a\').click()">'+(tab===3||!p.img?'':'<img alt="" src="'+esc(p.img)+'">')+'<div><div class=row>'+(category(p)==='Música'?'<em class=music>♫ Música</em>':'<em>'+esc(category(p))+'</em>')+'<small>'+(p.pinned?'★ ':'')+esc(p.date)+' '+esc(p.state)+'</small></div><h2>'+esc(p.title)+'</h2>'+(tab===3?'':'<p>'+mathText((p.artist?p.artist+' · ':'')+p.text.replace(/\[media:\d+\]/g,' ').replace(/\[clip:[^\]]+\]/g,'♫ Fragmento de audio').replace(/\[\/?(?:b|i|u|s|mark|h|quote|letra|code|center)\]/g,'').slice(0,220))+'</p>')+'<a href="'+pathOf(p)+'">Leer entrada →</a></div></article>'}).join('')||'<p class=pad>Aún no hay entradas en esta sección.</p>'}
+fetch('./blog.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{X=data.extras||{};revision=data.revision||'';if(data.posts)posts=data.posts;albums=data.albums||[];if(data.navigation)navConfig=data.navigation;author=location.hostname==="127.0.0.1"&&data.edit===true;ready=author;theme={...defaults,...data.theme};songs=data.songs||[];selectSong(0);paint(theme);
+setup();route()}).catch(err=>{console.error(err);heading.textContent='Error de carga. Recarga con Ctrl + F5.'})
 function show(t,html){caption.textContent=t;content.innerHTML=html;modal.showModal();modal.scrollTop=0}
 modal.addEventListener("close",()=>stopClip())
-const current=document.documentElement.dataset.entry
+let current=document.documentElement.dataset.entry
 function pathOf(p){return 'entradas/'+p.slug+'.html'}
 function go(n,j){
  const parent=groups()[n],child=childrenOf(parent)[j]||''
- const u=new URL('./',document.baseURI)
+ const u=new URL(rootURL)
  if(n)u.searchParams.set('categoria',parent)
  if(child)u.searchParams.set('sub',child)
- if(current)return location.assign(u)
- history.pushState(null,'',u);render(n,child)
+ moveTo(u)
 }
-window.addEventListener('popstate',()=>{if(!current){const q=new URLSearchParams(location.search);render(Math.max(0,groups().indexOf(q.get('categoria'))),q.get('sub')||'')}})
+window.addEventListener('popstate',route)
 function detail(){
  let i=posts.findIndex(p=>p.slug===current),p=posts[i]
  if(!p){feed.innerHTML='<p class=pad>Esta entrada ya no está disponible. <a href="./">Volver al inicio</a></p>';return}
  document.title=p.title+' · '+theme.name
  heading.textContent=(p.artist?'♫ ':'✦ ')+category(p)+(p.sub?' / '+p.sub:'')
  const adjacent=(j,text)=>posts[j]?'<a href="'+pathOf(posts[j])+'">'+text+'</a>':''
- feed.innerHTML='<div class="pad story"><div class=row><a href="./">← Inicio</a><small class=push>'+esc(p.date)+'</small></div><h2>'+esc(p.title)+'</h2>'+(p.artist?'<b>'+esc(p.artist)+'</b>':'')+(p.img?'<img alt="" src="'+esc(p.img)+'">':'')+'<div class=prose>'+rich(p.text,0,p.media)+'</div>'+(p.link&&p.link.startsWith('https://')?'<p><a target=_blank rel=noopener href="'+esc(p.link)+'">Abrir enlace ↗</a></p>':'')+'<div class=row>'+(author?'<button class=btn onclick="edit('+i+')">Editar entrada</button>':'')+'<button onclick="copyURL(this)">Copiar enlace</button></div><div class="row neighbors">'+adjacent(i+1,'← Anterior')+'<span class=push></span>'+adjacent(i-1,'Siguiente →')+'</div></div>'
+ feed.innerHTML='<div class="pad story"><div class=row><a href="./">← Inicio</a><small class=push>'+esc(p.date)+'</small></div><h2>'+esc(p.title)+'</h2>'+(p.artist?'<b>'+esc(p.artist)+'</b>':'')+(p.img?'<img alt="" src="'+esc(p.img)+'">':'')+'<div class=prose>'+md(p.text,p.media)+'</div>'+(p.link&&p.link.startsWith('https://')?'<p><a target=_blank rel=noopener href="'+esc(p.link)+'">Abrir enlace ↗</a></p>':'')+'<div class=row>'+(author?'<button class=btn onclick="edit('+i+')">Editar entrada</button>':'')+'<button onclick="copyURL(this)">Copiar enlace</button></div><div class="row neighbors">'+adjacent(i+1,'← Anterior')+'<span class=push></span>'+adjacent(i-1,'Siguiente →')+'</div></div>'
 }
 async function copyURL(btn){
  const url=author?'https://'+prompt('Usuario de GitHub para formar el enlace público (requiere haber publicado):','')+'.github.io/old-mint/'+pathOf(posts.find(p=>p.slug===current)):location.href
@@ -514,8 +516,8 @@ function preview(f,p){
  const raw=area.value.replace(/\[(?:media|clip):[^\]]+\]/g,'')
  $('#counts').textContent=raw.split(/\s+/).filter(Boolean).length+' palabras'
  const pos=box.scrollTop
- box.innerHTML=rich(area.value,0,f.assets)||'Aquí aparecerá tu texto con las fórmulas.'
- box.scrollTop=pos
+ box.innerHTML=md(area.value,f.assets)||'Aquí aparecerá tu texto con las fórmulas.'
+ box.scrollTop=pos;enhance(box,false)
  }
  area.oninput=()=>{clearTimeout(timer);timer=setTimeout(refresh,150)}
  f.querySelectorAll('[data-insert]').forEach((btn,i)=>btn.onclick=()=>{
@@ -526,28 +528,31 @@ function preview(f,p){
  })
  refresh()
 }
-function edit(i){if(!author)return;let p=posts[i]||{};show(i<0?'Nueva entrada':'Editar entrada','<form><label>Categoría<input list=categories autocomplete=off name=category required maxlength=34 value="'+esc(i>=0?category(p):!reserved(groups()[tab])?groups()[tab]:'Trabajo')+'"></label><datalist id=categories>'+groups().filter(v=>!reserved(v)).map(v=>'<option value="'+esc(v)+'"></option>').join('')+'</datalist><small>Elige una categoría o escribe una nueva. Aparecerá en el menú al guardar.</small><label>Subcategoría opcional<input name=branch maxlength=34 list=branches placeholder="Ej. SCoPELab" value="'+esc(i>=0?p.sub:sub)+'"></label><datalist id=branches></datalist><label>Título o disco<input name=title required maxlength=140 value="'+esc(p.title)+'"></label><label id=artistLabel>Artista<input name=artist value="'+esc(p.artist)+'"></label><b>Texto, multimedia y fórmulas LaTeX</b><div class=mathTools><button type=button data-insert>En línea</button><button type=button data-insert>Ecuación</button><button type=button data-insert>Matriz</button></div><small>Selecciona una fórmula y pulsa un botón para darle formato, o inserta un ejemplo.</small><textarea aria-label="Texto de la entrada" name=text rows=8 required>'+esc(p.text)+'</textarea><b>Vista previa</b><div class=prose id=preview></div><label>Imagen o carátula<input type=file accept="image/*" name=image></label><label>Enlace opcional<input type=url pattern="https://.+" placeholder="https://" name=link value="'+esc(p.link)+'"></label><button class=btn>Guardar entrada</button>'+(i>=0?'<button type=button id=remove>Eliminar</button>':'')+'</form>')
-let f=$('#content form');preview(f,p);let a=f.elements.artist,s=f.elements.category
+function edit(i){if(!author)return;let p=queuedDraft||posts[i]||{};queuedDraft=null;show(i<0?'Nueva entrada':'Editar entrada','<form><label>Categoría<input list=categories autocomplete=off name=category required maxlength=34 value="'+esc(p.category||i>=0?category(p):!reserved(groups()[tab])?groups()[tab]:'Trabajo')+'"></label><datalist id=categories>'+groups().filter(v=>!reserved(v)).map(v=>'<option value="'+esc(v)+'"></option>').join('')+'</datalist><small>Elige una categoría o escribe una nueva. Aparecerá en el menú al guardar.</small><label>Subcategoría opcional<input name=branch maxlength=34 list=branches placeholder="Ej. SCoPELab" value="'+esc(p.sub??(i>=0?"":sub))+'"></label><datalist id=branches></datalist><label>Título o disco<input name=title required maxlength=140 value="'+esc(p.title)+'"></label><label id=artistLabel>Artista<input name=artist value="'+esc(p.artist)+'"></label><b>Texto, multimedia y fórmulas LaTeX</b><div class=mathTools><button type=button data-insert>En línea</button><button type=button data-insert>Ecuación</button><button type=button data-insert>Matriz</button></div><small>Selecciona una fórmula y pulsa un botón para darle formato, o inserta un ejemplo.</small><textarea aria-label="Texto de la entrada" name=text rows=8 required>'+esc(p.text)+'</textarea><b>Vista previa</b><div class=prose id=preview></div><label>Imagen o carátula<input type=file accept="image/*" name=image></label><label>Enlace opcional<input type=url pattern="https://.+" placeholder="https://" name=link value="'+esc(p.link)+'"></label><button class=btn>Guardar entrada</button>'+(i>=0?'<button type=button id=remove>Eliminar</button>':'')+'</form>')
+let f=$('#content form');preview(f,p);extraEditor(f,p,i);let a=f.elements.artist,s=f.elements.category
 const normalize=x=>x.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const chosen=()=>groups().find(x=>normalize(x)===normalize(s.value))||s.value.trim()
 s.oninput=()=>{$('#branches').innerHTML=childrenOf(chosen()).map(v=>'<option value="'+esc(v)+'"></option>').join('');artistLabel.hidden=!(a.required=chosen()==='Música');s.setCustomValidity(!chosen()||reserved(chosen())?'Escribe otra categoría. Ese nombre está reservado.':'')};s.oninput()
 
 if(i>=0)$('#remove').onclick=()=>{if(confirm('¿Eliminar esta entrada?'))save(posts.filter((_,j)=>j!==i))}
-f.onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(f)),img=p.img||''
+f.onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(f)),img=f.tempImg||p.img||''
 if(d.image.size){try{let pic=await createImageBitmap(d.image),c=document.createElement('canvas'),k=Math.min(1,900/Math.max(pic.width,pic.height));c.width=pic.width*k;c.height=pic.height*k;c.getContext('2d').drawImage(pic,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.8)}catch{return alert('Prueba con una imagen JPG o PNG.')}}
-let list=posts.slice(),entry={media:Object.fromEntries(Object.entries(f.assets).filter(([k])=>d.text.includes('[media:'+k+']'))),sub:d.branch.trim(),category:chosen(),slug:p.slug,title:d.title,text:d.text,artist:a.required?d.artist:'',link:d.link,img,date:p.date||new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'short',year:'numeric'})};if(i<0)list.unshift(entry);else list[i]=entry;save(list)}}
-async function save(list){if(!ready)return alert('Recarga la página para conectar con el blog.');try{let r=await fetch('./posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(list)});if(!r.ok)throw Error();posts=await r.json();modal.close();if(current){render(0)}if(current){if(list.length&&!list[0].slug)location.assign(new URL(pathOf(posts[0]),document.baseURI));else if(posts.some(p=>p.slug===current))detail();else location.assign(new URL('./',document.baseURI))}else render(0)}catch{alert('No se pudo guardar. Vuelve a intentarlo.')}}
+let list=posts.slice(),entry={...extraFields(f,d),media:Object.fromEntries(Object.entries(f.assets).filter(([k])=>d.text.includes('[media:'+k+']'))),sub:d.branch.trim(),category:chosen(),slug:p.slug,title:d.title,text:d.text,artist:a.required?d.artist:'',link:d.link,img,date:p.date||new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'short',year:'numeric'})};if(i<0)list.unshift(entry);else list[i]=entry;save(list)}}
+async function save(list){if(!ready)return alert('Recarga la página para conectar con el blog.');try{let r=await fetch('./posts',{method:'POST',headers:{'Content-Type':'application/json','X-Revision':revision},body:JSON.stringify(list)});if(r.status===409){await $('#content form')?.persist?.();return alert('Las entradas cambiaron desde otra ventana o desde el programador. Recarga y abre Panel → Borradores antes de volver a guardar.')}if(!r.ok)throw Error();revision=r.headers.get('X-Revision')||'';posts=await r.json();$('#content form')?.finish?.();modal.close();if(list.length&&!list[0].slug)moveTo(new URL(pathOf(posts[0]),rootURL));else if(current&&!posts.some(p=>p.slug===current))moveTo(rootURL);else route()}catch{alert('No se pudo guardar. Vuelve a intentarlo.')}}
 let songs=[],idx=0
-const audio=new Audio()
+const localAudio=new Audio(),externalAudio=new Audio();let audio=localAudio
 const stamp=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'–:––'
 function drawSongs(){
- $('#list').innerHTML=songs.map((s,i)=>'<div class=row><button style="flex:1;text-align:left;overflow-wrap:anywhere" onclick="selectSong('+i+',true)">'+(i===idx?'♪ ':i+1+'. ')+esc(s.title)+'</button>'+(author?'<button aria-label="Quitar canción" onclick="dropSong('+i+')">×</button>':'')+'</div>').join('')
+ turntable();$('#list').innerHTML=songs.map((s,i)=>!musicQueue().includes(i)?'':'<div class=row><button style="flex:1;text-align:left;overflow-wrap:anywhere" onclick="selectSong('+i+',true)">'+(i===idx?'♪ ':i+1+'. ')+esc(s.title)+'</button>'+(author?'<button aria-label="Quitar canción" onclick="dropSong('+i+')">×</button>':'')+'</div>').join('')
  $('#addSong').hidden=!author
 }
 function selectSong(i,start=false){
  dragging=false;stopClip();audio.pause();audio.removeAttribute('src');audio.load()
  idx=songs.length?(i+songs.length)%songs.length:0
  let item=songs[idx]
+ audio=item?.src.startsWith('https:')?externalAudio:localAudio
+ if($('#vol'))audio.volume=+$('#vol').value
+ if($('#equal')&&audio===externalAudio){$('#equal').hidden=true;$('.spectrum').hidden=false}
  song.textContent=item?.title||'Sin canciones'
  $('#band').textContent=item?.artist||theme.name
  $('#notice').textContent=''
@@ -556,7 +561,7 @@ function selectSong(i,start=false){
  sync()
  drawSongs();if(start&&item)listen()
 }
-function change(d){selectSong(idx+d,true)}
+function change(d){const q=musicQueue();if(q.length)selectSong(q[(Math.max(0,q.indexOf(idx))+d+q.length)%q.length],true)}
 async function listen(){try{await audio.play()}catch(e){if(e.name!=='AbortError')$('#notice').textContent='No se pudo reproducir. Revisa el archivo o enlace.'}}
 play.onclick=()=>audio.paused?listen():audio.pause()
 audio.onplay=audio.onpause=()=>{play.textContent=audio.paused?'▶':'Ⅱ';play.ariaLabel=audio.paused?'Reproducir':'Pausar';$('.spectrum').classList.toggle('on',!audio.paused)}
@@ -601,7 +606,7 @@ async function updateSongs(next){
  if(!r.ok)throw Error()
  let current=songs[idx];songs=next
  if(!current||!songs.includes(current))selectSong(0);else{idx=songs.indexOf(current);drawSongs()}
- if(document.documentElement.dataset.entry)detail()
+ if(current)route()
 }
 async function dropSong(i){
  const refs=posts.filter(p=>p.text.includes('[clip:'+encodeURIComponent(songs[i].src)+':')).length
@@ -610,7 +615,7 @@ function addSong(){
  show('Añadir canción','<form><label>Título<input required maxlength=100 name=trackname></label><label>Artista<input required maxlength=100 name=artist></label><label>MP3 de hasta 20 MB<input type=file name=mp3 accept=".mp3,audio/mpeg"></label><label>O enlace directo de audio<input name=url type=url placeholder="https://ejemplo.org/pista.mp3"></label><p>Usa música propia o con permiso. Los enlaces de Spotify y YouTube van en las entradas del blog.</p><button class=btn>Añadir al reproductor</button><p role=status></p></form>')
  let f=$('#content form')
  f.onsubmit=async e=>{
- e.preventDefault();let d=Object.fromEntries(new FormData(f)),src=d.url,msg=$('form p[role=status]'),b=$('form button')
+ e.preventDefault();let d=Object.fromEntries(new FormData(f)),src=d.url,msg=$('form p[role=status]'),b=f.querySelector('button')
  b.disabled=true;msg.textContent='Guardando…'
  try{
  if(d.mp3.size){
@@ -622,6 +627,12 @@ function addSong(){
  await updateSongs([...songs,{title:d.trackname,artist:d.artist,src}]);modal.close()
  }catch(err){msg.textContent=err.message||'No se pudo guardar.'}finally{b.disabled=false}
  }}
+externalAudio.onplay=externalAudio.onpause=audio.onplay
+ externalAudio.addEventListener('playing',()=>{cancelAnimationFrame(frame);animate()})
+ externalAudio.addEventListener('pause',()=>{cancelAnimationFrame(frame);sync()})
+ externalAudio.addEventListener('play',stopClip)
+ externalAudio.onloadedmetadata=externalAudio.ondurationchange=externalAudio.onseeked=sync
+ externalAudio.ontimeupdate=audio.ontimeupdate;externalAudio.onended=audio.onended
 const defaults={name:'old mint',top:'オールドミント',tag:'trabajo, música y otras cosas',bar:'rodolfo.exe',foot:'hecho en Rancagua',player:'mint_player.exe',kind:'vinyl',banner:'',position:50,shade:30,overlay:true,light:true,height:270,scale:100,font:'Georgia',align:'start',bg:'#cbe5d8',accent:'#98d4bf',fg:'#183f3c',paper:'#fffef1',pattern:'grid',bio:'Estudio Ingeniería Civil Eléctrica en la UOH. Acá guardo apuntes del laboratorio y discos que me acompañan mientras trabajo.',hello:'Hola, soy Rodolfo!',city:'Rancagua, Chile',avatar:'',profile:true,music:true,left:false}
 let theme={...defaults}, draft=null
 const studio=document.createElement('form')
@@ -665,7 +676,7 @@ function paint(t){
  bio.hidden=!t.profile;$('.player').hidden=!t.music
  $('aside').hidden=!t.music&&!t.profile
  $('main').className=$('aside').hidden?'single':t.left?'reverse':''
- fit()
+ if($('#leftSide'))resizeSides();fit()
 }
 const palettes={Menta:['#cbe5d8','#98d4bf','#183f3c','#fffef1'],Sakura:['#f7e1e8','#eca9c1','#502941','#fff8f3'],Lavanda:['#e6e1fb','#baacf2','#342c54','#faf8ff'],Océano:['#cfebfa','#8ecde3','#133550','#f9fcff'],Ámbar:['#f3e1bd','#efb36a','#442e21','#fff9ed']}
 function customize(){
@@ -694,8 +705,8 @@ function fields(){
 function finish(){
  draft=null;studio.hidden=true;studio.innerHTML=''
  document.body.classList.remove('customizing')
- $('main').inert=false;$('nav').inert=false;paint(theme)
- if(!theme.music)audio.pause()
+ $('main').inert=false;$('nav').inert=false;paint(theme);skin()
+ if(!theme.music)audio.pause();resizeSides()
 }
 studio.onclick=e=>{
  const d=e.target.dataset
