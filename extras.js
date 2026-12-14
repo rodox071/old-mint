@@ -40,6 +40,7 @@ function actions(){
  if(!author)return
  show('Panel de autor','<div class=dashboard>'+[
  ['configure()','✦ Apariencia y widgets','Temas · perfil · servicios'],
+ ['mintNotesPanel()','♡ Notitas','Activar libro y gestionar el muro'],
  ['menuEditor()','☰ Índice','Categorías y subcategorías'],
  ['customFromPanel()','✎ Portada','Banner · colores · avatar'],
  ['sections()','＋ Secciones','Diario · laboratorio · biblioteca'],
@@ -137,7 +138,10 @@ function route(){
 }
 function moveTo(u){
  stopClip()
- history.pushState(null,'',u);route();window.scrollTo(0,0)
+ history.pushState(null,'',u);route()
+ if(new URL(location.href).searchParams.has('guest')){
+ heading.scrollIntoView({block:'start'});heading.tabIndex=-1;heading.focus({preventScroll:true})
+ }else window.scrollTo(0,0)
 }
 function afterPage(){
  skin()
@@ -248,7 +252,7 @@ function widgetBody(k){
  buttons:(X.assets?.badge?'<a target=_blank rel=noopener href="'+(https(X.badgeLink)||'./')+'"><img alt="88 × 31" width=88 height=31 src="'+esc(X.assets.badge)+'"></a>':'')+(X.assets?.sticker?'<img class=badge alt="Sticker" src="'+esc(X.assets.sticker)+'">':''),
  stats:X.api?'<div id=counter>…</div>':'',
  poll:X.api&&X.poll?'<b>'+esc(X.poll)+'</b><div id=pollBox></div>':'',
- guest:'<button onclick="moveTo(new URL(\'?guest=1\',rootURL))">✎ Abrir libro</button>',
+ guest:'<a href="./?guest=1" style="display:inline-block;padding:10px 12px;border:var(--edge);background:var(--accent);border-radius:4px">✎ Abrir libro</a>',
  contact:outLink(X.discord,'Discord')+(X.email?'<p><a href="mailto:'+encodeURIComponent(X.email).replace('%40','@')+'">'+esc(X.email)+'</a></p>':'')+(https(X.form)?'<form action="'+https(X.form)+'" method=post target=_blank><label>Tu correo<input type=email name=email required></label><label>Mensaje<textarea name=message required></textarea></label><button class=btn>Enviar</button></form>':''),
  git:X.github?'<div id=gitBox>'+outLink('https://github.com/'+encodeURIComponent(X.github),X.github)+'</div>':''
  })[k]
@@ -443,19 +447,121 @@ function enrichPost(){
  story.insertAdjacentHTML('beforeend',(related.length?'<h3>También en el blog</h3>'+related.map(r=>'<p>'+postLink(r)+'</p>').join(''):'')+'<div id=reactBox></div><div id=giscusBox></div>')
  if(!author){comments(p.slug);reactions(p.slug)}
 }
+function mintCards(notes,edit=false){
+ return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:16px;padding:10px 4px">'+notes.map((n,i)=>'<div style="position:relative;background:'+['#dbf6e6','#fff3c5','#ffe1ec','#e2e5ff'][i%4]+';color:#273b38;border:1px solid #536964;padding:18px 14px 14px;box-shadow:3px 3px #53696455;overflow-wrap:anywhere"><span aria-hidden=true style="position:absolute;top:-6px;left:37%;width:26%;height:13px;background:#f6efd7cd;border:1px dashed #9989;transform:rotate(-4deg)"></span><b>♡ '+esc(n.who)+'</b><div style="white-space:pre-wrap;margin:10px 0">'+esc(n.text)+'</div><small>'+esc(n.date)+'</small>'+(n.reply?'<hr><div style="white-space:pre-wrap">↳ '+esc(n.reply)+'</div>':'')+(edit?'<p><button type=button data-edit="'+i+'">Editar</button> <button type=button data-del="'+i+'">Quitar</button></p>':'')+'</div>').join('')+'</div>'
+}
+function mintFields(){
+ return '<label>Apodo (opcional)<input name=nick maxlength=40 placeholder="Anónimo" style="display:block;width:100%"></label><label>Tu notita<textarea name=body required maxlength=500 rows=4 placeholder="Te recomiendo escuchar…" style="display:block;width:100%"></textarea></label>'
+}
 function guestbook(){
  feed.classList.remove('cards');heading.textContent='✎ Libro de visitas'
- feed.innerHTML='<div class=pad><h2>Deja tu saludo</h2><p>Gracias por visitar '+esc(theme.name)+'.</p><div id=giscusBox></div></div>'
- comments('libro-de-visitas')
+ document.title='Libro de visitas · '+theme.name
+ const notes=X.mintNotes||[],mail=X.noteMail
+ feed.innerHTML='<div class="pad story"><a href="./">← Inicio</a><h2>Déjame una notita ♡</h2><p>Escribe y mándamela por chat'+(mail?' o correo':'')+'. Si me la envías, podré publicarla aquí con tu apodo. Evita datos privados.</p><form id=mintWrite>'+mintFields()+'<div id=mintFaces></div><p><button class=btn value=copy>Copiar para chat</button> '+(navigator.share?'<button class=btn value=share>Compartir…</button> ':'')+(mail?'<button class=btn value=mail>Abrir correo</button>':'')+'</p><div role=status></div></form><h3>El muro de notitas</h3>'+(notes.length?mintCards(notes):'<p>Aún queda todo el muro para ti (＾▽＾)</p>')+(X.repo&&X.repoId&&X.cat&&X.catId?'<details id=mintOld><summary>Libro anterior · GitHub</summary><div id=giscusBox></div></details>':'')+'</div>'
+ const f=$('#mintWrite'),msg=f.elements.body,status=f.querySelector('[role=status]')
+ for(const face of ['(＾▽＾)','♡','♪','(づ｡◕‿‿◕｡)づ']){
+  const b=document.createElement('button')
+  b.type='button';b.textContent=face
+  b.onclick=()=>{if(msg.value.length+face.length<=500)msg.setRangeText(face,msg.selectionStart,msg.selectionEnd,'end');msg.focus()}
+  $('#mintFaces').append(b)
+ }
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  if(!msg.value.trim()){status.textContent='Escribe algo antes de continuar.';return}
+  const text='♡ Notita de '+(f.elements.nick.value.trim()||'Anónimo')+'\n'+msg.value.trim()
+  const mode=e.submitter?.value
+  status.textContent=''
+  if(mode==='mail'){
+   status.textContent='Pulsa Enviar en tu aplicación de correo. Si no se abre, usa Copiar para chat.'
+   location.href='mailto:'+encodeURIComponent(mail).replace('%40','@')+'?subject=Notita%20para%20el%20blog&body='+encodeURIComponent(text)
+   return
+  }
+  if(mode==='share'){
+   try{await navigator.share({text});status.textContent='La notita aparecerá cuando la publique.'}catch{status.textContent='Puedes volver a compartir o copiar la notita.'}
+   return
+  }
+  try{await navigator.clipboard.writeText(text);status.textContent='¡Copiada! Ahora pégala en nuestro chat y envíamela.'}
+  catch{status.textContent='Copia este texto y envíamelo por chat.';const a=document.createElement('textarea');a.readOnly=true;a.value=text;status.append(a);a.select()}
+ }
+ const old=$('#mintOld')
+ if(old)old.ontoggle=()=>{if(old.open&&old.isConnected){old.ontoggle=null;comments('libro-de-visitas')}}
+}
+function mintNotesPanel(){
+ if(!author)return
+ const notes=X.mintNotes||[]
+ show('♡ Notitas','<form id=mintPrefs><label>Correo público para recibir notas (opcional)<input type=email name=mail value="'+esc(X.noteMail||'')+'"></label><button class=btn>Activar libro y guardar correo</button></form><hr><p>Pega la notita completa en el mensaje. Revisa el apodo y el texto antes de guardar. Ejecuta Publicar.cmd para actualizar la web.</p><form id=mintAdd>'+mintFields()+'<label>Tu respuesta (opcional)<textarea name=reply maxlength=500></textarea></label><button class=btn>Guardar notita</button> <button type=reset>Limpiar</button></form><div id=mintManage>'+mintCards(notes,true)+'</div>')
+ const f=$('#mintAdd'),prefs=$('#mintPrefs'),fields=f.elements
+ let idx=-1
+ const save=async patch=>{
+  const next={...X,...patch,widgets:unique([...(X.widgets||extrasDefault),'guest'])}
+  content.inert=true
+  try{await storeSection('extras',next);location.reload()}catch(e){alert(e.message)}finally{content.inert=false}
+ }
+ prefs.onsubmit=e=>{e.preventDefault();save({noteMail:prefs.elements.mail.value.trim()})}
+ f.onreset=()=>{idx=-1}
+ fields.body.onpaste=e=>{
+  const m=e.clipboardData?.getData('text/plain').trim().match(/^♡ Notita de (.{1,40})\r?\n([\s\S]+)$/)
+  if(m){e.preventDefault();fields.nick.value=m[1];fields.body.value=m[2]}
+ }
+ f.onsubmit=e=>{
+  e.preventDefault()
+  const text=fields.body.value.trim()
+  if(!text||text.length>500)return alert('Usa entre 1 y 500 caracteres.')
+  const n={who:fields.nick.value.trim()||'Anónimo',text,reply:fields.reply.value.trim(),date:notes[idx]?.date||new Date().toLocaleDateString('es-CL')}
+  const list=notes.slice()
+  if(idx<0)list.unshift(n);else list[idx]=n
+  save({mintNotes:list})
+ }
+ $('#mintManage').onclick=e=>{
+  const d=e.target.dataset
+  if(d.del!==undefined&&confirm('¿Quitar esta nota del muro?'))save({mintNotes:notes.filter((_,i)=>i!==Number(d.del))})
+  if(d.edit!==undefined){
+   idx=Number(d.edit);const n=notes[idx]
+   fields.nick.value=n.who;fields.body.value=n.text;fields.reply.value=n.reply;fields.body.focus()
+  }
+ }
 }
 function comments(term){
  const dest=$('#giscusBox')
  if(!dest)return
- if(!X.repoId||!X.catId||!X.repo||!X.cat||author){dest.textContent=author?'Giscus se carga en el sitio publicado.':X.email?'Escríbeme a '+X.email:'Comentarios sin configurar.';return}
+ const book=term==='libro-de-visitas'
+ const fields=['repo','repoId','cat','catId'].map(k=>String(X[k]||'').trim())
+ const [repo,repoId,category,categoryId]=fields
+ if(fields.some(v=>!v)){
+  if(author)dest.textContent='Falta completar Giscus en Panel → Apariencia y widgets → Servicios opcionales.'
+  else if(book)dest.textContent='El libro de visitas aún no está configurado.'
+  return
+ }
+ if(author){
+  dest.textContent='Vista local. Los cuatro campos de Giscus están completos. Abre el sitio publicado para ver los mensajes y escribir.'
+  return
+ }
+ const status=document.createElement('p'),mount=document.createElement('div')
+ status.setAttribute('role','status');status.textContent='Cargando Giscus…'
+ mount.className='giscus';dest.append(status,mount)
+ function failed(){
+  if(!dest.isConnected)return
+  status.hidden=false
+  status.textContent='Giscus no respondió. Revisa tu conexión y los permisos del bloqueador de contenido para giscus.app. '
+  const retry=document.createElement('button')
+  retry.type='button';retry.textContent='Reintentar';retry.onclick=()=>location.reload()
+  status.append(retry)
+  if(/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i.test(repo)){
+   const link=document.createElement('a')
+   link.href='https://github.com/'+repo+'/discussions';link.textContent='Discusiones en GitHub ↗';link.target='_blank';link.rel='noopener';status.append(link)
+  }
+ }
  const script=document.createElement('script')
  script.src='https://giscus.app/client.js';script.async=true;script.crossOrigin='anonymous'
- Object.assign(script.dataset,{repo:X.repo,repoId:X.repoId,category:X.cat,categoryId:X.catId,mapping:'specific',term,strict:'1',reactionsEnabled:'1',inputPosition:'top',theme:'preferred_color_scheme',lang:'es'})
- dest.append(script)
+ Object.assign(script.dataset,{repo,repoId,category,categoryId,mapping:'specific',term,strict:'1',reactionsEnabled:'1',inputPosition:'top',theme:'preferred_color_scheme',lang:'es'})
+ const timer=setTimeout(failed,15000)
+ const watch=new MutationObserver(()=>{
+  const frame=mount.querySelector('iframe')
+  if(frame){watch.disconnect();clearTimeout(timer);status.hidden=true}
+ })
+ watch.observe(mount,{childList:true,subtree:true})
+ script.onerror=()=>{watch.disconnect();clearTimeout(timer);failed()}
+ mount.append(script)
 }
 async function worker(action,values={}){
  const r=await fetch(X.api.replace(/\/$/,'')+'/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)})
