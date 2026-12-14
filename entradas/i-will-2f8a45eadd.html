@@ -89,6 +89,55 @@ textarea[name=text]{font:16px/1.45 monospace;resize:vertical;min-height:190px}
 .rt-code{display:inline-block;max-width:100%;overflow:auto;white-space:pre;background:#183f3c;color:#edfff8;padding:6px;border-radius:3px;vertical-align:middle}
 .prose h3{font:bold 1.45em Georgia;margin:14px 0 6px}
 nav button,em{overflow-wrap:anywhere;max-width:100%}
+header{overflow:visible;position:relative;z-index:3}
+header>.bar{border-radius:5px 5px 0 0}
+nav{border-radius:0 0 5px 5px}
+.subnav{position:relative;max-width:100%}
+.subnav summary{cursor:pointer;list-style:none;padding:8px 10px;overflow-wrap:anywhere}
+.subnav summary::-webkit-details-marker{display:none}
+.subnav.active summary,.subnav summary:hover{background:var(--accent);border-radius:4px}
+.subnav>div{position:absolute;top:100%;left:0;min-width:165px;max-width:80vw;background:var(--paper);border:var(--edge);box-shadow:3px 3px #163f3755;z-index:6}
+.subnav button{display:block;width:100%;text-align:left}
+.orderRow{display:flex;align-items:center;border-bottom:1px dashed currentColor;margin:6px 0}
+.orderRow b{flex:1;overflow-wrap:anywhere}
+.orderRow button:disabled{opacity:.25}
+.minor{padding:3px 18px;overflow-wrap:anywhere}
+#menuForm{margin:15px 0}
+#modal:has(#preview){width:min(980px,97%)}
+.mediaBox{padding:12px;border:1px dashed currentColor;margin:10px 0;background:color-mix(in srgb,var(--bg) 45%,var(--paper))}
+.mediaBox summary{font:bold 15px monospace;cursor:pointer}
+.mediaBox small,.mediaBox output,form output{display:block;margin:10px 0}
+.mediaBox input,.mediaBox select{max-width:100%}
+.embedded{display:block;margin:18px auto;max-width:100%;white-space:normal}
+.embedded.left{margin-left:0}
+.embedded.right{margin-right:0}
+.prose figure img,.prose figure video,.prose figure iframe{display:block;width:100%;height:auto;margin:0;max-height:none;border:var(--edge);border-radius:4px}
+.prose figure iframe{aspect-ratio:16/9}
+figcaption{font:italic 15px/1.4 Georgia;text-align:center;padding:7px 0}
+#preview figure{cursor:pointer}
+.recordTop{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.recordTop label{min-width:0}
+#shelves{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px 18px;margin:24px 0 6px}
+#shelves p{grid-column:1/-1}
+.album{text-align:left;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0 0 10px;border-bottom:4px double currentColor;overflow-wrap:anywhere}
+.album strong{font:bold 18px Georgia}
+.jewel{display:grid;place-items:center;position:relative;aspect-ratio:1;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,var(--accent),var(--bg));box-shadow:2px 3px 0 #1e373950;border:1px solid #173430b0;margin-bottom:9px;transition:transform .17s}
+.jewel:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#ffffff30,transparent 42%),linear-gradient(90deg,#14243288 0 3%,#fff5 3% 4%,transparent 4%);box-shadow:inset 0 0 0 2px #fff4}
+.album:hover .jewel{transform:translateY(-4px)}
+.jewel img{position:absolute;width:100%;height:100%;object-fit:cover;max-height:none}
+.jewel .disc{width:88%}
+.albumInfo .jewel{width:min(100%,320px);margin:auto}
+.albumInfo{overflow-wrap:anywhere}
+.albumInfo button{margin:12px}
+@media(max-width:760px){.subnav[open]{width:100%}.subnav>div{position:static;width:100%;max-width:100%}#shelves{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.recordTop{grid-template-columns:1fr}.prose .embedded{min-width:65%}}
+
+.splitEditor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.splitEditor #preview,.splitEditor textarea[name=text]{margin:7px 0 0;height:43vh;max-height:none;padding:12px}
+.splitEditor textarea[name=text]{font-size:15px}
+.splitEditor #preview{background:var(--paper);font-size:16px}
+#modal:has(#preview){width:min(1150px,96%)}
+@media(max-width:800px){.splitEditor{display:block}.splitEditor #preview,.splitEditor textarea[name=text]{height:32vh;margin-bottom:14px}}
+@media(min-width:761px){.subnav{position:relative}.subnav>div{max-height:55vh;overflow:auto}}
 </style>
 <header><div class=bar><b>✦ rodolfo.exe</b><span>_ □ ×</span></div><div class=hero><div class=disc></div><small>オールドミント</small><h1>old mint<sup>✦</sup></h1><b>trabajo, música y otras cosas</b></div><nav></nav></header>
 <main><section><div class=bar><b id=heading></b><span>− □</span></div><div id=feed><div class="pad story"><small>14 dic 2026</small><h2>I Will</h2><div class="prose">[letra]Who knows how long I've loved you?
@@ -111,22 +160,223 @@ Una cosa graciosa es que cuando aprendí esta canción en guitarra fue para dedi
 <section id=bio><div class=bar><b>✧ sobre mí</b><span>− □</span></div><div class=pad><img id=avatar alt="" hidden><b>Hola, soy Rodolfo!</b><p>Estudio Ingeniería Civil Eléctrica en la UOH. Acá guardo apuntes del laboratorio y discos que me acompañan mientras trabajo.</p><small>⌖ Rancagua, Chile</small></div></section></aside></main><footer>✦ old mint · hecho en Rancagua ✦</footer>
 <dialog id=modal><div class=bar><b id=caption></b><button class=close onclick="modal.close()" aria-label=Cerrar>×</button></div><div class=pad id=content></div></dialog>
 <script src="./matematicas.js"></script><script>
-const $=s=>document.querySelector(s),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const $=s=>document.querySelector(s),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let posts=/*seed*/[{"title":"Midiendo señales PWM con una FPGA","text":"Estoy probando cómo reconstruir el ciclo de trabajo de una señal PWM con la Nexys A7. Empecé por contar ciclos de reloj.\n\nCon un reloj de 100 MHz y una señal de 20 kHz, cada período debería durar 5.000 ciclos. Si cuento 1.250 ciclos en alto, el duty es de un 25 %.\n\nMi siguiente prueba es cambiar el duty a mitad de la captura y revisar qué período termina guardado.","img":"","date":"12 dic 2026"},{"title":"Modern Life Is Rubbish","artist":"Blur","text":"Volví a este disco por For Tomorrow y terminé repitiendo Blue Jeans. Me gusta cómo la guitarra deja espacio para la voz en las estrofas.","img":"","date":"08 dic 2026","link":"https://open.spotify.com/search/Blur%20Modern%20Life%20Is%20Rubbish"},{"title":"Una red local para Cáhuil","text":"Quiero poder revisar las mediciones aunque en terreno no haya internet. La Raspberry Pi levanta su propia red y el ESP32 le manda los datos por UDP.\n\nLa prueba más útil fue desconectar la red de la universidad y volver a entrar por SSH desde el notebook.","img":"","date":"03 dic 2026"}]/*seed*/
 let tab=0,ready=false,author=false
 const paths=['M2 10L10 3L18 10V18H12V12H8V18H2Z','M2 5H8L10 7H18V17H2Z','M8 15V5L17 3V13M8 15a3 2 0 1 1-6 0a3 2 0 1 1 6 0M17 13a3 2 0 1 1-6 0a3 2 0 1 1 6 0','M3 4H17V17H3ZM6 8H14M6 12H14']
 function icon(i){return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'}
 const category=p=>p.category||(p.artist?'Música':'Trabajo')
-const groups=()=>['Inicio','Trabajo','Música','Archivo',...[...new Set(posts.map(category))].filter(x=>!['Inicio','Trabajo','Música','Archivo'].includes(x)).sort((a,b)=>a.localeCompare(b,'es'))]
+let albums=[],navConfig={order:[],children:[]},sub=''
+const shelfName='Discoteca'
+const unique=a=>[...new Set(a.filter(Boolean))]
+function allGroups(){return unique(['Inicio','Trabajo','Música','Archivo',shelfName,...posts.map(category),...navConfig.order,...navConfig.children.map(c=>c.parent)])}
+function childrenOf(parent,nav=navConfig){
+ return unique([...nav.children.filter(c=>c.parent===parent).map(c=>c.name),...posts.filter(p=>category(p)===parent).map(p=>p.sub)])
+}
+const reserved=v=>['Inicio','Archivo',shelfName].includes(v)
+function ordered(nav=navConfig){return unique([...nav.order,...groups()])}
+function toolbar(labels){
+ return ordered().map(label=>{
+ const i=labels.indexOf(label),child=childrenOf(label)
+ const title=(label===shelfName?'◉ ':icon(i<4?i:1))+esc(label)
+ const active=tab===i?'active':''
+ if(!child.length)return '<button class="'+active+'" onclick="go('+i+')">'+title+'</button>'
+ return '<details class="subnav '+active+'"><summary>'+title+' ▾</summary><div><button onclick="go('+i+')">Ver todo</button>'+child.map((v,j)=>'<button onclick="go('+i+','+j+')">'+esc(v)+'</button>').join('')+'</div></details>'
+ }).join('')+(author?'<button class=push onclick="menuEditor()">☰ Índice</button><button onclick="customize()">⚙ Personalizar</button><button class=btn onclick="edit(-1)">＋ Nueva entrada</button>':'')
+}
+document.addEventListener('click',e=>document.querySelectorAll('.subnav[open]').forEach(el=>{if(!el.contains(e.target))el.open=false}))
+document.addEventListener('toggle',e=>{
+ if(e.target.matches?.('.subnav[open]')){
+ const panel=e.target.querySelector('div')
+ panel.style.left='';panel.style.right=''
+ if(innerWidth>760&&panel.getBoundingClientRect().right>innerWidth-10){panel.style.left='auto';panel.style.right='0'}
+ }
+},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.subnav[open]').forEach(el=>el.open=false)})
+async function storeSection(key,value){
+ const r=await fetch('./'+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)})
+ if(!r.ok)throw Error('No se pudo guardar. Revisa la ventana de Editar.cmd.')
+}
+function menuEditor(){
+ if(!author)return
+ const draft={order:ordered(),children:groups().flatMap(parent=>childrenOf(parent).map(name=>({parent,name})))}
+ show('Organizar el índice','<small>Usa las flechas para ordenar las pestañas. Puedes crear subcategorías dentro de cualquier categoría.</small><div id=menuRows></div><form id=menuForm><label>Ubicación<select name=parent></select></label><label>Nombre<input name=label maxlength=34 required placeholder="Ej. SCoPELab"></label><button class=btn>＋ Añadir al índice</button></form><hr><button class=btn id=saveMenu>Guardar índice</button>')
+ const form=$('#menuForm')
+ function draw(){
+ $('#menuRows').innerHTML=draft.order.map((v,i)=>'<div class=orderRow><b>'+esc(v)+'</b><button title="Subir" data-up="'+i+'" '+(!i?'disabled':'')+'>↑</button><button title="Bajar" data-down="'+i+'" '+(i===draft.order.length-1?'disabled':'')+'>↓</button>'+(!['Trabajo','Música'].includes(v)&&!reserved(v)&&!posts.some(p=>category(p)===v)&&!childrenOf(v,draft).length?'<button data-del="'+i+'">×</button>':'')+'</div>'+draft.children.map((c,j)=>c.parent===v?'<div class=minor>↳ '+esc(c.name)+(!posts.some(p=>category(p)===v&&p.sub===c.name)?'<button data-child="'+j+'">×</button>':'')+'</div>':'').join('')).join('')
+ const old=form.elements.parent.value
+ form.elements.parent.innerHTML='<option value="">Pestaña principal</option>'+draft.order.filter(v=>!reserved(v)).map(v=>'<option value="'+esc(v)+'">Dentro de '+esc(v)+'</option>').join('')
+ if(draft.order.includes(old))form.elements.parent.value=old
+ }
+ $('#menuRows').onclick=e=>{
+ const d=e.target.dataset
+ if('child' in d)draft.children.splice(+d.child,1)
+ else if('del' in d)draft.order.splice(+d.del,1)
+ else if('up' in d||'down' in d){const i=+(d.up??d.down),j=i+('up' in d?-1:1);draft.order.splice(j,0,draft.order.splice(i,1)[0])}
+ else return
+ draw()
+ }
+ form.onsubmit=e=>{
+ e.preventDefault()
+ const name=form.elements.label.value.trim(),parent=form.elements.parent.value
+ if(!name)return
+ if((parent?childrenOf(parent,draft):draft.order).some(v=>v.localeCompare(name,'es',{sensitivity:'base'})===0))return alert('Ese nombre ya existe aquí.')
+ if(parent)draft.children.push({name,parent});else draft.order.push(name)
+ form.elements.label.value='';draw()
+ }
+ $('#saveMenu').onclick=async()=>{try{
+ const selected=groups()[tab];await storeSection('navigation',draft);navConfig=draft;modal.close()
+ render(Math.max(0,groups().indexOf(selected)),sub);if(current)detail()
+ }catch(e){alert(e.message)}}
+ draw()
+}
+function yt(url){
+ let u;try{u=new URL(url.trim())}catch{return null}
+ const host=u.hostname.replace(/^(www\.|m\.|music\.)/,'')
+ if(!['youtube.com','youtube-nocookie.com','youtu.be'].includes(host)||!['http:','https:'].includes(u.protocol))return null
+ const parts=u.pathname.split('/')
+ const id=host==='youtu.be'?parts[1]:parts[1]==='watch'?u.searchParams.get('v'):['embed','shorts','live'].includes(parts[1])?parts[2]:''
+ if(!/^[a-zA-Z0-9_-]{11}$/.test(id||''))return null
+ const t=u.searchParams.get('t')||u.searchParams.get('start')||'0'
+ const time=t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/)
+ return {id,start:time?3600*(+time[1]||0)+60*(+time[2]||0)+(+time[3]||0):0}
+}
+async function uploadFile(file,cover=false){
+ let ext=file.name.toLowerCase().split('.').pop().replace(/^jpeg$/,'jpg')
+ if(!(cover?['jpg','webp','png']:['jpg','webp','png','gif','webm','mp4']).includes(ext))throw Error('Formato no admitido.')
+ if(file.size>50000000||!file.size)throw Error('Elige un archivo de hasta 50 MB.')
+ let body=file
+ if(cover){
+ const pic=await createImageBitmap(file),c=document.createElement('canvas'),k=Math.min(1,900/Math.max(pic.width,pic.height))
+ c.width=Math.max(1,Math.round(pic.width*k));c.height=Math.max(1,Math.round(pic.height*k));c.getContext('2d').drawImage(pic,0,0,c.width,c.height);pic.close()
+ body=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9));ext='jpg'
+ }
+ const r=await fetch('./asset/'+ext,{method:'POST',body})
+ if(!r.ok)throw Error('No se pudo subir el archivo.')
+ return (await r.json()).src
+}
+function figureHTML(m,key){
+ if(!m)return '<small>Archivo no disponible</small>'
+ const caption=esc(m.caption),w=[35,50,75,100].includes(+m.width)?m.width:100
+ const side=['left','right','center'].includes(m.side)?m.side:'center'
+ let inner=''
+ if(m.youtube&&/^[\w-]{11}$/.test(m.youtube.id)){
+ const url='https://www.youtube-nocookie.com/embed/'+m.youtube.id+'?start='+(parseInt(m.youtube.start)||0)
+ inner='<iframe title="'+(caption||'Video de YouTube')+'" loading="lazy" src="'+url+'" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a target="_blank" rel="noopener" href="https://youtu.be/'+m.youtube.id+'?t='+(parseInt(m.youtube.start)||0)+'">Ver en YouTube ↗</a>'
+ }else if(/^\.\/media\/[a-f0-9-]+\.(jpg|png|gif|webp|mp4|webm)$/.test(m.src)){
+ inner=/\.(mp4|webm)$/.test(m.src)?'<video controls playsinline preload="metadata" src="'+m.src+'"></video>':'<img loading="lazy" src="'+m.src+'" alt="'+caption+'">'
+ }else return ''
+ return '<figure data-key="'+key+'" class="embedded '+side+'" style="width:'+w+'%">'+inner+(caption?'<figcaption>'+caption+'</figcaption>':'')+'</figure>'
+}
+function mediaEditor(f,area,refresh,p){
+ const data=f.assets=structuredClone(p.media||{})
+ const panel=document.createElement('details')
+ panel.className='mediaBox'
+ panel.innerHTML='<summary>▧ Imágenes, videos y YouTube</summary><small>Coloca el cursor entre párrafos. También puedes soltar un archivo o pegar una imagen o un enlace de YouTube en el texto.</small><label>Elemento<select id=assetList></select></label><div id=assetSource><label>Imagen o video · hasta 50 MB<input type=file id=assetFile accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm"></label><label>O enlace de YouTube<input id=ytLink placeholder="https://youtu.be/…"></label></div><label>Pie de foto o descripción<input id=assetCaption maxlength=250></label><div class=clipTimes><label>Ancho<select id=assetWidth><option>100</option><option>75</option><option>50</option><option>35</option></select></label><label>Alineación<select id=assetSide><option value=center>Centro</option><option value=left>Izquierda</option><option value=right>Derecha</option></select></label></div><button type=button class=btn id=putAsset>Insertar aquí</button><button type=button id=moveAsset>Mover al cursor</button><button type=button id=deleteAsset>Quitar</button><output></output>'
+ area.before(panel)
+ const list=$('#assetList'),file=$('#assetFile'),url=$('#ytLink'),cap=$('#assetCaption'),size=$('#assetWidth'),side=$('#assetSide'),put=$('#putAsset'),status=panel.querySelector('output')
+ const token=k=>'[media:'+k+']'
+ function reset(key=''){
+ list.innerHTML='<option value="">＋ Nuevo elemento</option>'+Object.entries(data).map(([k,m])=>'<option value="'+k+'">'+k+' · '+esc(m.caption|| (m.youtube?'YouTube':m.src.split('.').pop().toUpperCase()))+'</option>').join('')
+ list.value=key;list.onchange()
+ }
+ list.onchange=()=>{
+ const m=data[list.value]
+ cap.value=m?.caption||'';size.value=m?.width||100;side.value=m?.side||'center'
+ $('#assetSource').hidden=!!m;$('#moveAsset').hidden=$('#deleteAsset').hidden=!m
+ put.textContent=m?'Aplicar cambios':'Insertar aquí';file.value='';url.value='';status.textContent=''
+ }
+ const style=()=>({width:+size.value,side:side.value,caption:cap.value.trim()})
+ function insert(key,pos=area.selectionStart){
+ area.setRangeText('\n'+token(key)+'\n',pos,pos,'end');area.focus();refresh()
+ }
+ async function add(input,link){
+ if(put.disabled)return
+ const chosen=list.value
+ if(chosen){Object.assign(data[chosen],style());refresh();reset(chosen);return}
+ if(!!input===!!link){status.textContent='Elige un archivo o pega un enlace.';return}
+ const pos=area.selectionStart
+ put.disabled=true;f.querySelector('button.btn:not([type])').disabled=true
+ status.textContent='Preparando…'
+ try{
+ const item=style()
+ if(input)item.src=await uploadFile(input)
+ else{item.youtube=yt(link);if(!item.youtube)throw Error('Revisa el enlace de YouTube.')}
+ let id=1;while(data[id])id++
+ data[id]=item;insert(String(id),Math.min(pos,area.value.length));reset();status.textContent='Insertado. Selecciónalo en Elemento para editarlo.'
+ }catch(e){status.textContent=e.message}
+ finally{put.disabled=false;f.querySelector('button.btn:not([type])').disabled=false}
+ }
+ put.onclick=()=>add(file.files[0],url.value.trim())
+ $('#deleteAsset').onclick=()=>{area.value=area.value.split(token(list.value)).join('');delete data[list.value];reset();refresh()}
+ $('#moveAsset').onclick=()=>{
+ const key=list.value,code=token(key),pos=area.selectionStart
+ const before=area.value.slice(0,pos).split(code).join('')
+ if(area.value.indexOf(code)<pos&&area.value.indexOf(code)+code.length>pos&&area.value.includes(code))return
+ area.value=area.value.split(code).join('');insert(key,before.length)
+ }
+ for(const evt of ['paste','drop'])area.addEventListener(evt,e=>{
+ const dt=e.clipboardData||e.dataTransfer,asset=dt.files[0],link=dt.getData('text/plain').trim()
+ if(!asset&&!yt(link))return
+ e.preventDefault();panel.open=true;reset();add(asset,link)
+ })
+ area.addEventListener('dragover',e=>e.preventDefault())
+ $('#preview').addEventListener('click',e=>{const key=e.target.closest('figure')?.dataset.key;if(key&&data[key]){panel.open=true;reset(key)}})
+ reset()
+}
+function sleeve(a){
+ return '<span class="jewel">'+(a.cover?'<img src="'+esc(a.cover)+'" alt="">':'<span class="disc"></span>')+'</span>'
+}
+function collection(){
+ heading.textContent='◉ Mi colección · '+albums.length
+ feed.innerHTML='<div class="pad records"><div class=recordTop><label>Buscar<input type=search id=recordSearch placeholder="Disco, artista o año"></label><label>Orden<select id=recordSort><option value=new>Últimos añadidos</option><option value=artist>Artista</option><option value=title>Álbum</option><option value=year>Año</option></select></label></div>'+(author?'<button class=btn onclick="editAlbum(-1)">＋ Añadir disco</button>':'')+'<div id=shelves></div></div>'
+ const clean=v=>String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ function draw(){
+ const q=clean($('#recordSearch').value),sort=$('#recordSort').value
+ const rows=albums.map((a,i)=>({a,i})).filter(({a})=>clean([a.title,a.artist,a.year,a.format].join(' ')).includes(q))
+ if(sort!=='new')rows.sort((x,y)=>String(x.a[sort]||'￿').localeCompare(String(y.a[sort]||'￿'),'es',{numeric:true}))
+ $('#shelves').innerHTML=rows.map(({a,i})=>'<button class=album onclick="albumInfo('+i+')">'+sleeve(a)+'<strong>'+esc(a.title)+'</strong><small>'+esc(a.artist)+'</small><small>'+esc([a.year,a.format].filter(Boolean).join(' · '))+'</small></button>').join('')||'<p>'+(albums.length?'No hay coincidencias.':author?'Añade el primer disco con su carátula y una nota sobre lo que te gusta de él.':'La colección aún está vacía.')+'</p>'
+ }
+ $('#recordSearch').oninput=$('#recordSort').onchange=draw;draw()
+}
+function albumInfo(i){
+ const a=albums[i]
+ show('Disco Nº '+String(albums.length-i).padStart(3,'0'),'<div class=albumInfo>'+sleeve(a)+'<h2>'+esc(a.title)+'</h2><b>'+esc(a.artist)+'</b><p>'+esc([a.year,a.format].filter(Boolean).join(' · '))+'</p><p>'+esc(a.note)+'</p>'+(a.link?.startsWith('https://')?'<a target=_blank rel=noopener href="'+esc(a.link)+'">Escuchar ↗</a>':'')+(author?'<button class=btn onclick="editAlbum('+i+')">Editar disco</button>':'')+'</div>')
+}
+function editAlbum(i){
+ if(!author)return
+ const a=albums[i]||{}
+ const field=(key,title,opts='')=>'<label>'+title+'<input name="'+key+'" value="'+esc(a[key])+'" '+opts+'></label>'
+ show(i<0?'Añadir disco':'Editar disco','<form>'+field('title','Álbum','required maxlength=140')+field('artist','Artista','required maxlength=140')+'<div class=clipTimes>'+field('year','Año','type=number min=1000 max=9999')+field('format','Formato','placeholder="Vinilo, CD, digital…" maxlength=40')+'</div><label>Carátula · JPG, PNG o WebP<input type=file name=cover accept="image/jpeg,image/png,image/webp"></label>'+(a.cover?'<label><input style="width:auto" type=checkbox name=clear> Quitar carátula</label>':'')+'<label>Mi nota<textarea name=note rows=4>'+esc(a.note)+'</textarea></label>'+field('link','Enlace para escuchar','type=url pattern="https://.+" placeholder="https://"')+'<button class=btn>Guardar disco</button>'+(i>=0?'<button type=button id=dropRecord>Quitar disco</button>':'')+'<output></output></form>')
+ const f=$('#content form')
+ async function commit(remove){
+ const next=albums.slice()
+ const d=Object.fromEntries(new FormData(f))
+ f.inert=true
+ try{
+ if(remove)next.splice(i,1)
+ else{
+ const cover=d.cover.size?await uploadFile(d.cover,true):d.clear?'':a.cover||''
+ const record={title:d.title,artist:d.artist,format:d.format,year:d.year,link:d.link,note:d.note,cover}
+ if(i<0)next.unshift(record);else next[i]=record
+ }
+ await storeSection('albums',next);albums=next;modal.close();collection()
+ }catch(e){f.querySelector('output').textContent=e.message}finally{f.inert=false}
+ }
+ f.onsubmit=e=>{e.preventDefault();commit(false)}
+ if(i>=0)$('#dropRecord').onclick=()=>{if(confirm('¿Quitar este disco de tu colección?'))commit(true)}
+}
+const groups=allGroups
 const tagMap={b:'strong',i:'i',u:'u',s:'s',mark:'mark',h:'h3',quote:'blockquote',letra:'blockquote',code:'code',center:'div'}
 const formats={b:'Negrita',i:'Cursiva',u:'Subrayar',s:'Tachar',mark:'Destacar',h:'Subtítulo',quote:'Cita',letra:'♫ Letra',code:'Código',center:'Centrar'}
 const faces=['(＾▽＾)','(づ｡◕‿‿◕｡)づ','(⌐■_■)','(╥﹏╥)','(￣▽￣)ノ','(๑˃ᴗ˂)ﻭ','(≧◡≦)','(¬‿¬)','(・_・;)','(´｡• ᵕ •｡♡)','ヽ(・∀・)ﾉ','(っ˘ω˘ς )','♪(´▽｀)','(╯°□°）╯︵ ┻━┻','ʕ•ᴥ•ʔ','☆*:.｡.o(≧▽≦)o.｡.:*☆']
-function rich(text,depth=0){
+function rich(text,depth=0,assets={}){
  if(depth>8)return esc(text)
- const re=/\[clip:([^\s\]]+):(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)\]|\[(b|i|u|s|mark|h|quote|letra|code|center)\]([\s\S]*?)\[\/\4\]/g
+ const re=/\[clip:([^\s\]]+):(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)\]|\[(b|i|u|s|mark|h|quote|letra|code|center)\]([\s\S]*?)\[\/\4\]|\[media:(\d+)\]/g
  let out='',pos=0
  for(const m of text.matchAll(re)){
  out+=mathText(text.slice(pos,m.index));pos=m.index+m[0].length
+ if(m[6]){out+=figureHTML(assets[m[6]],m[6]);continue}
  if(m[1]){
  const i=songs.findIndex(s=>encodeURIComponent(s.src)===m[1])
  const a=+m[2],b=+m[3]
@@ -134,7 +384,7 @@ function rich(text,depth=0){
  out+='<span class="clip"><button type="button" data-track="'+i+'" data-from="'+a+'" data-to="'+b+'">▶ Escuchar</button><span>'+esc(songs[i].title)+' · '+esc(songs[i].artist)+'<small>'+stamp(a)+' – '+stamp(b)+'</small></span><small role="status"></small></span>'
  }else{
  const key=m[4],tag=tagMap[key]
- out+='<'+tag+' class="rt-'+key+'">'+(key==='code'?esc(m[5]):rich(m[5],depth+1))+'</'+tag+'>'
+ out+='<'+tag+' class="rt-'+key+'">'+(key==='code'?esc(m[5]):rich(m[5],depth+1,assets))+'</'+tag+'>'
  }
  }
  return out+mathText(text.slice(pos))
@@ -202,40 +452,71 @@ function compose(f,area,refresh){
  area.focus();refresh()
  }
 }
-function render(n=tab){
+function render(n=tab,child=""){
+ sub=child
  const labels=groups()
  if(!labels[n])n=0
  tab=n
-$('nav').innerHTML=labels.map((v,i)=>'<button class="'+(tab===i?'active':'')+'" onclick="go('+i+')">'+icon(i<4?i:1)+esc(v)+'</button>').join('')+(author?'<button class=push onclick="customize()">⚙ Personalizar</button><button class="btn"  onclick="edit(-1)">＋ Nueva entrada</button>':'')
-heading.innerHTML=icon(1)+esc(tab?labels[tab]:'Últimas entradas')
-feed.innerHTML=posts.map((p,i)=>{if(tab!==0&&tab!==3&&category(p)!==labels[tab])return ''
-return '<article onclick="if(!event.target.closest(\'a\'))this.querySelector(\'a\').click()">'+(tab===3||!p.img?'':'<img alt="" src="'+esc(p.img)+'">')+'<div><div class=row>'+(category(p)==='Música'?'<em class=music>♫ Música</em>':'<em>'+esc(category(p))+'</em>')+'<small>'+esc(p.date)+'</small></div><h2>'+esc(p.title)+'</h2>'+(tab===3?'':'<p>'+mathText((p.artist?p.artist+' · ':'')+p.text.replace(/\[clip:[^\]]+\]/g,'♫ Fragmento de audio').replace(/\[\/?(?:b|i|u|s|mark|h|quote|letra|code|center)\]/g,'').slice(0,220))+'</p>')+'<a href="'+pathOf(p)+'">Leer entrada →</a></div></article>'}).join('')||'<p class=pad>Aún no hay entradas en esta sección.</p>'}
-fetch('./blog.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.posts)posts=data.posts;author=location.hostname==="127.0.0.1"&&data.edit===true;ready=author;theme={...defaults,...data.theme};songs=data.songs||[];selectSong(0);paint(theme);
-render(Math.max(0,groups().indexOf(new URLSearchParams(location.search).get('categoria'))));if(current)detail()}).catch(()=>heading.textContent='Sin conexión · ejemplos')
+$('nav').innerHTML=toolbar(labels)
+if(labels[tab]===shelfName)return collection()
+heading.innerHTML=icon(1)+esc(tab?labels[tab]+(sub?' / '+sub:''):'Últimas entradas')
+feed.innerHTML=posts.map((p,i)=>{if(tab!==0&&tab!==3&&(category(p)!==labels[tab]||sub&&p.sub!==sub))return ''
+return '<article onclick="if(!event.target.closest(\'a\'))this.querySelector(\'a\').click()">'+(tab===3||!p.img?'':'<img alt="" src="'+esc(p.img)+'">')+'<div><div class=row>'+(category(p)==='Música'?'<em class=music>♫ Música</em>':'<em>'+esc(category(p))+'</em>')+'<small>'+esc(p.date)+'</small></div><h2>'+esc(p.title)+'</h2>'+(tab===3?'':'<p>'+mathText((p.artist?p.artist+' · ':'')+p.text.replace(/\[media:\d+\]/g,' ').replace(/\[clip:[^\]]+\]/g,'♫ Fragmento de audio').replace(/\[\/?(?:b|i|u|s|mark|h|quote|letra|code|center)\]/g,'').slice(0,220))+'</p>')+'<a href="'+pathOf(p)+'">Leer entrada →</a></div></article>'}).join('')||'<p class=pad>Aún no hay entradas en esta sección.</p>'}
+fetch('./blog.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.posts)posts=data.posts;albums=data.albums||[];if(data.navigation)navConfig=data.navigation;author=location.hostname==="127.0.0.1"&&data.edit===true;ready=author;theme={...defaults,...data.theme};songs=data.songs||[];selectSong(0);paint(theme);
+render(Math.max(0,groups().indexOf(new URLSearchParams(location.search).get('categoria'))),new URLSearchParams(location.search).get('sub')||'');if(current)detail()}).catch(()=>heading.textContent='Sin conexión · ejemplos')
 function show(t,html){caption.textContent=t;content.innerHTML=html;modal.showModal();modal.scrollTop=0}
 modal.addEventListener("close",()=>stopClip())
 const current=document.documentElement.dataset.entry
 function pathOf(p){return 'entradas/'+p.slug+'.html'}
-function go(n){if(current)location.assign(new URL('./?categoria='+encodeURIComponent(groups()[n]),document.baseURI));else render(n)}
+function go(n,j){
+ const parent=groups()[n],child=childrenOf(parent)[j]||''
+ const u=new URL('./',document.baseURI)
+ if(n)u.searchParams.set('categoria',parent)
+ if(child)u.searchParams.set('sub',child)
+ if(current)return location.assign(u)
+ history.pushState(null,'',u);render(n,child)
+}
+window.addEventListener('popstate',()=>{if(!current){const q=new URLSearchParams(location.search);render(Math.max(0,groups().indexOf(q.get('categoria'))),q.get('sub')||'')}})
 function detail(){
  let i=posts.findIndex(p=>p.slug===current),p=posts[i]
  if(!p){feed.innerHTML='<p class=pad>Esta entrada ya no está disponible. <a href="./">Volver al inicio</a></p>';return}
  document.title=p.title+' · '+theme.name
- heading.textContent=(p.artist?'♫ ':'✦ ')+category(p)
+ heading.textContent=(p.artist?'♫ ':'✦ ')+category(p)+(p.sub?' / '+p.sub:'')
  const adjacent=(j,text)=>posts[j]?'<a href="'+pathOf(posts[j])+'">'+text+'</a>':''
- feed.innerHTML='<div class="pad story"><div class=row><a href="./">← Inicio</a><small class=push>'+esc(p.date)+'</small></div><h2>'+esc(p.title)+'</h2>'+(p.artist?'<b>'+esc(p.artist)+'</b>':'')+(p.img?'<img alt="" src="'+esc(p.img)+'">':'')+'<div class=prose>'+rich(p.text)+'</div>'+(p.link&&p.link.startsWith('https://')?'<p><a target=_blank rel=noopener href="'+esc(p.link)+'">Abrir enlace ↗</a></p>':'')+'<div class=row>'+(author?'<button class=btn onclick="edit('+i+')">Editar entrada</button>':'')+'<button onclick="copyURL(this)">Copiar enlace</button></div><div class="row neighbors">'+adjacent(i+1,'← Anterior')+'<span class=push></span>'+adjacent(i-1,'Siguiente →')+'</div></div>'
+ feed.innerHTML='<div class="pad story"><div class=row><a href="./">← Inicio</a><small class=push>'+esc(p.date)+'</small></div><h2>'+esc(p.title)+'</h2>'+(p.artist?'<b>'+esc(p.artist)+'</b>':'')+(p.img?'<img alt="" src="'+esc(p.img)+'">':'')+'<div class=prose>'+rich(p.text,0,p.media)+'</div>'+(p.link&&p.link.startsWith('https://')?'<p><a target=_blank rel=noopener href="'+esc(p.link)+'">Abrir enlace ↗</a></p>':'')+'<div class=row>'+(author?'<button class=btn onclick="edit('+i+')">Editar entrada</button>':'')+'<button onclick="copyURL(this)">Copiar enlace</button></div><div class="row neighbors">'+adjacent(i+1,'← Anterior')+'<span class=push></span>'+adjacent(i-1,'Siguiente →')+'</div></div>'
 }
 async function copyURL(btn){
  const url=author?'https://'+prompt('Usuario de GitHub para formar el enlace público (requiere haber publicado):','')+'.github.io/old-mint/'+pathOf(posts.find(p=>p.slug===current)):location.href
  if(author&&!/^https:\/\/(?!null\.)[a-z0-9-]+\.github\.io\//i.test(url))return
  try{await navigator.clipboard.writeText(url);btn.textContent='¡Copiado!'}catch{prompt('Copia el enlace',url)}
 }
-function preview(f){
+function preview(f,p){
  const area=f.elements.text,box=$('#preview')
  const examples=[String.raw`\(V=RI\)`,String.raw`\[I=\frac{V}{Z}\]`,String.raw`\[\begin{bmatrix}1&2\\3&4\end{bmatrix}\]`]
  compose(f,area,refresh)
+ mediaEditor(f,area,refresh,p)
+ const split=document.createElement('div')
+ split.className='splitEditor'
+ const left=document.createElement('div'),right=document.createElement('div')
+ const note=area.nextElementSibling
+ area.before(split)
+ left.innerHTML='<div class="row"><b>Texto</b><small id="counts" class="push"></small></div>'
+ left.append(area);right.append(note,box);split.append(left,right)
+ area.addEventListener('keydown',e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return
+ const key=e.key.toLowerCase()
+ if(['b','i','u'].includes(key)){e.preventDefault();f.querySelector('[data-fmt="'+key+'"]').click()}
+ if(key==='s'){e.preventDefault();if(!f.querySelector('button.btn:not([type])').disabled)f.requestSubmit()}
+ })
  let timer
- function refresh(){box.innerHTML=rich(area.value)||'Aquí aparecerá tu texto con las fórmulas.'}
+ function refresh(){
+ if(!box.isConnected)return
+ const raw=area.value.replace(/\[(?:media|clip):[^\]]+\]/g,'')
+ $('#counts').textContent=raw.split(/\s+/).filter(Boolean).length+' palabras'
+ const pos=box.scrollTop
+ box.innerHTML=rich(area.value,0,f.assets)||'Aquí aparecerá tu texto con las fórmulas.'
+ box.scrollTop=pos
+ }
  area.oninput=()=>{clearTimeout(timer);timer=setTimeout(refresh,150)}
  f.querySelectorAll('[data-insert]').forEach((btn,i)=>btn.onclick=()=>{
  const selected=area.value.slice(area.selectionStart,area.selectionEnd)
@@ -245,16 +526,16 @@ function preview(f){
  })
  refresh()
 }
-function edit(i){if(!author)return;let p=posts[i]||{};show(i<0?'Nueva entrada':'Editar entrada','<form><label>Categoría<input list=categories autocomplete=off name=category required maxlength=34 value="'+esc(i>=0?category(p):tab&&tab!==3?groups()[tab]:'Trabajo')+'"></label><datalist id=categories>'+groups().filter((_,n)=>n!==0&&n!==3).map(v=>'<option value="'+esc(v)+'"></option>').join('')+'</datalist><small>Elige una categoría o escribe una nueva. Aparecerá en el menú al guardar.</small><label>Título o disco<input name=title required maxlength=140 value="'+esc(p.title)+'"></label><label id=artistLabel>Artista<input name=artist value="'+esc(p.artist)+'"></label><b>Texto y fórmulas LaTeX</b><div class=mathTools><button type=button data-insert>En línea</button><button type=button data-insert>Ecuación</button><button type=button data-insert>Matriz</button></div><small>Selecciona una fórmula y pulsa un botón para darle formato, o inserta un ejemplo.</small><textarea aria-label="Texto de la entrada" name=text rows=8 required>'+esc(p.text)+'</textarea><b>Vista previa</b><div class=prose id=preview></div><label>Imagen o carátula<input type=file accept="image/*" name=image></label><label>Enlace opcional<input type=url pattern="https://.+" placeholder="https://" name=link value="'+esc(p.link)+'"></label><button class=btn>Guardar entrada</button>'+(i>=0?'<button type=button id=remove>Eliminar</button>':'')+'</form>')
-let f=$('#content form');preview(f);let a=f.elements.artist,s=f.elements.category
+function edit(i){if(!author)return;let p=posts[i]||{};show(i<0?'Nueva entrada':'Editar entrada','<form><label>Categoría<input list=categories autocomplete=off name=category required maxlength=34 value="'+esc(i>=0?category(p):!reserved(groups()[tab])?groups()[tab]:'Trabajo')+'"></label><datalist id=categories>'+groups().filter(v=>!reserved(v)).map(v=>'<option value="'+esc(v)+'"></option>').join('')+'</datalist><small>Elige una categoría o escribe una nueva. Aparecerá en el menú al guardar.</small><label>Subcategoría opcional<input name=branch maxlength=34 list=branches placeholder="Ej. SCoPELab" value="'+esc(i>=0?p.sub:sub)+'"></label><datalist id=branches></datalist><label>Título o disco<input name=title required maxlength=140 value="'+esc(p.title)+'"></label><label id=artistLabel>Artista<input name=artist value="'+esc(p.artist)+'"></label><b>Texto, multimedia y fórmulas LaTeX</b><div class=mathTools><button type=button data-insert>En línea</button><button type=button data-insert>Ecuación</button><button type=button data-insert>Matriz</button></div><small>Selecciona una fórmula y pulsa un botón para darle formato, o inserta un ejemplo.</small><textarea aria-label="Texto de la entrada" name=text rows=8 required>'+esc(p.text)+'</textarea><b>Vista previa</b><div class=prose id=preview></div><label>Imagen o carátula<input type=file accept="image/*" name=image></label><label>Enlace opcional<input type=url pattern="https://.+" placeholder="https://" name=link value="'+esc(p.link)+'"></label><button class=btn>Guardar entrada</button>'+(i>=0?'<button type=button id=remove>Eliminar</button>':'')+'</form>')
+let f=$('#content form');preview(f,p);let a=f.elements.artist,s=f.elements.category
 const normalize=x=>x.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const chosen=()=>groups().find(x=>normalize(x)===normalize(s.value))||s.value.trim()
-s.oninput=()=>{artistLabel.hidden=!(a.required=chosen()==='Música');s.setCustomValidity(!chosen()||['Inicio','Archivo'].includes(chosen())?'Escribe otra categoría. Inicio y Archivo están reservados.':'')};s.oninput()
+s.oninput=()=>{$('#branches').innerHTML=childrenOf(chosen()).map(v=>'<option value="'+esc(v)+'"></option>').join('');artistLabel.hidden=!(a.required=chosen()==='Música');s.setCustomValidity(!chosen()||reserved(chosen())?'Escribe otra categoría. Ese nombre está reservado.':'')};s.oninput()
 
 if(i>=0)$('#remove').onclick=()=>{if(confirm('¿Eliminar esta entrada?'))save(posts.filter((_,j)=>j!==i))}
 f.onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(f)),img=p.img||''
 if(d.image.size){try{let pic=await createImageBitmap(d.image),c=document.createElement('canvas'),k=Math.min(1,900/Math.max(pic.width,pic.height));c.width=pic.width*k;c.height=pic.height*k;c.getContext('2d').drawImage(pic,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.8)}catch{return alert('Prueba con una imagen JPG o PNG.')}}
-let list=posts.slice(),entry={category:chosen(),slug:p.slug,title:d.title,text:d.text,artist:a.required?d.artist:'',link:d.link,img,date:p.date||new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'short',year:'numeric'})};if(i<0)list.unshift(entry);else list[i]=entry;save(list)}}
+let list=posts.slice(),entry={media:Object.fromEntries(Object.entries(f.assets).filter(([k])=>d.text.includes('[media:'+k+']'))),sub:d.branch.trim(),category:chosen(),slug:p.slug,title:d.title,text:d.text,artist:a.required?d.artist:'',link:d.link,img,date:p.date||new Date().toLocaleDateString('es-CL',{day:'2-digit',month:'short',year:'numeric'})};if(i<0)list.unshift(entry);else list[i]=entry;save(list)}}
 async function save(list){if(!ready)return alert('Recarga la página para conectar con el blog.');try{let r=await fetch('./posts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(list)});if(!r.ok)throw Error();posts=await r.json();modal.close();if(current){render(0)}if(current){if(list.length&&!list[0].slug)location.assign(new URL(pathOf(posts[0]),document.baseURI));else if(posts.some(p=>p.slug===current))detail();else location.assign(new URL('./',document.baseURI))}else render(0)}catch{alert('No se pudo guardar. Vuelve a intentarlo.')}}
 let songs=[],idx=0
 const audio=new Audio()
